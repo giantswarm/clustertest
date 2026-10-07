@@ -23,6 +23,7 @@ import (
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/apimachinery/pkg/types"
+	"k8s.io/client-go/kubernetes"
 	_ "k8s.io/client-go/plugin/pkg/client/auth/oidc" // nolint
 	"k8s.io/client-go/rest"
 	"k8s.io/client-go/tools/clientcmd"
@@ -259,6 +260,21 @@ func (c *Client) CheckConnection() error {
 	}
 
 	return err
+}
+
+// CheckReadyz calls the API server's `/readyz` endpoint and returns an error unless it
+// reports the server as ready.
+func (c *Client) CheckReadyz(ctx context.Context) error {
+	clientset, err := kubernetes.NewForConfig(c.config)
+	if err != nil {
+		return err
+	}
+
+	body, err := clientset.Discovery().RESTClient().Get().AbsPath("/readyz").DoRaw(ctx)
+	if err != nil {
+		return fmt.Errorf("/readyz: %w (%s)", err, strings.TrimSpace(string(body)))
+	}
+	return nil
 }
 
 // GetClusterKubeConfig retrieves the kubeconfig from the secret associated with the provided cluster name.

@@ -18,6 +18,7 @@ const (
 	ProviderCloudDirector Provider = "cloud-director"
 	ProviderVSphere       Provider = "vsphere"
 	ProviderProxmox       Provider = "proxmox"
+	ProviderVCluster      Provider = "vcluster"
 
 	ProviderUnknown Provider = "UNKNOWN"
 )

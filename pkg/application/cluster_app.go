@@ -51,10 +51,17 @@ type BuiltCluster struct {
 }
 
 // NewClusterApp generates a new Cluster object to handle creation of Cluster related apps
+//
+// For ProviderVCluster the ClusterApp is the vcluster chart, with the version left empty so
+// the default version is installed.
 func NewClusterApp(clusterName string, provider Provider) *Cluster {
 	org := organization.NewRandomOrg()
 
-	clusterApp := New(clusterName, fmt.Sprintf("cluster-%s", provider)).WithOrganization(*org)
+	chartName := fmt.Sprintf("cluster-%s", provider)
+	if provider == ProviderVCluster {
+		chartName = "vcluster"
+	}
+	clusterApp := New(clusterName, chartName).WithOrganization(*org)
 
 	return &Cluster{
 		Name:         clusterName,
@@ -247,7 +254,15 @@ func (c *Cluster) GetNamespace() string {
 }
 
 // IsDefaultApp checks if the provided Application is defined as a default app in the Release
+//
+// A vcluster has no Release, so on vcluster this always returns false and the app is
+// installed standalone.
 func (c *Cluster) IsDefaultApp(app Application) (bool, error) {
+	if c.Provider == ProviderVCluster {
+		logIfReleaseDefaultApp(app)
+		return false, nil
+	}
+
 	release, err := c.GetRelease()
 	if err != nil {
 		return false, err
@@ -260,6 +275,24 @@ func (c *Cluster) IsDefaultApp(app Application) (bool, error) {
 	}
 
 	return false, nil
+}
+
+// logIfReleaseDefaultApp logs when the app is a default app of the latest CAPA Release, so
+// it is clear that on vcluster it is tested standalone instead of through a Release. The
+// lookup is best effort: it only feeds a log line, so a failure is ignored.
+func logIfReleaseDefaultApp(app Application) {
+	releaseClient := releasesapi.NewClientWithGitHubToken(utils.GetGitHubToken())
+	release, err := releaseClient.GetLatestRelease(context.Background(), releases.ProviderAws)
+	if err != nil {
+		return
+	}
+
+	for _, defaultApp := range release.Spec.Apps {
+		if app.AppName == defaultApp.Name {
+			logger.Log("'%s' is a default app of the Release, but a vcluster has no Release: it is tested standalone", app.AppName)
+			return
+		}
+	}
 }
 
 // WithAppOverride uses the provided Application to override a default app when creating the cluster
@@ -277,9 +310,15 @@ func (c *Cluster) WithAppOverride(app Application) *Cluster {
 
 // Build defaults and populates some required values on the apps then generates the App and ConfigMap pairs for the
 // cluster app as well as the Release CR.
+//
+// A vcluster has neither a cluster App nor a Release, so for it only SourceCluster is set.
 func (c *Cluster) Build() (*BuiltCluster, error) {
 	builtCluster := &BuiltCluster{
 		SourceCluster: c,
+	}
+
+	if c.Provider == ProviderVCluster {
+		return builtCluster, nil
 	}
 
 	baseLabels := utils.GetBaseLabels()

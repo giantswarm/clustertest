@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Support vcluster as a provider (`application.ProviderVCluster`). `Framework` creates, loads, waits for and deletes a vcluster on the Management Cluster through a Flux HelmRelease in the test Organization's namespace, with no Release or cluster App. Tests reach it through a self-reconnecting port-forward.
+- `pkg/vcluster` with the hardened vcluster resources, the baseline CRDs installed into every vcluster and a cap on concurrent vclusters (`E2E_VCLUSTER_MAX_CONCURRENT`).
+- `client.PortForwardService` and `client.CheckReadyz`.
+- `organization.Org` takes extra labels and annotations.
+
+### Changed
+
+- `Cluster.IsDefaultApp` is always false on vcluster, so default apps are tested standalone.
+
 ## [5.6.2] - 2026-10-01
 
 ### Changed

@@ -45,4 +45,8 @@ const (
 	// ClientBurst overrides the client-go Burst used by the Kubernetes clients.
 	// Must parse as an int; invalid values fall back to the default.
 	ClientBurst = "E2E_CLIENT_BURST"
+
+	// VClusterMaxConcurrent overrides how many test vclusters may exist on the MC at once
+	// before a new one waits for a free slot. Must parse as an int.
+	VClusterMaxConcurrent = "E2E_VCLUSTER_MAX_CONCURRENT"
 )

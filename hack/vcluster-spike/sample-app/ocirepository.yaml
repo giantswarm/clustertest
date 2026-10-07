@@ -1,0 +1,13 @@
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: OCIRepository
+metadata:
+  name: hello-world
+  namespace: org-vcspike
+spec:
+  url: oci://gsoci.azurecr.io/charts/giantswarm/hello-world
+  ref:
+    tag: 3.2.3
+  interval: 1h
+  layerSelector:
+    mediaType: application/vnd.cncf.helm.chart.content.v1.tar+gzip
+    operation: copy

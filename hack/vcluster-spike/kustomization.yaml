@@ -1,0 +1,13 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - resourcequota.yaml
+  - helmrepository.yaml
+  - helmrelease.yaml
+configMapGenerator:
+  - name: vcspike-values
+    namespace: org-vcspike
+    files:
+      - values.yaml
+generatorOptions:
+  disableNameSuffixHash: true

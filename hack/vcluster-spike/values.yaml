@@ -1,0 +1,65 @@
+controlPlane:
+  distro:
+    k8s:
+      enabled: true
+      image:
+        tag: v1.35.8
+      resources:
+        requests:
+          ephemeral-storage: 64Mi
+        limits:
+          ephemeral-storage: 1Gi
+      securityContext:
+        allowPrivilegeEscalation: false
+        runAsNonRoot: true
+        capabilities:
+          drop: [ALL]
+        seccompProfile:
+          type: RuntimeDefault
+  backingStore:
+    database:
+      embedded:
+        enabled: true
+  proxy:
+    extraSANs:
+      - vcspike.org-vcspike.svc
+  statefulSet:
+    image:
+      repository: loft-sh/vcluster-oss
+    persistence:
+      volumeClaim:
+        enabled: false
+    security:
+      podSecurityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containerSecurityContext:
+        allowPrivilegeEscalation: false
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        capabilities:
+          drop: [ALL]
+        seccompProfile:
+          type: RuntimeDefault
+  coredns:
+    security:
+      podSecurityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containerSecurityContext:
+        allowPrivilegeEscalation: false
+        capabilities:
+          drop: [ALL]
+networking:
+  serviceCIDR: 172.31.0.0/16
+rbac:
+  enableVolumeSnapshotRules:
+    enabled: false
+exportKubeConfig:
+  server: https://vcspike.org-vcspike.svc:443

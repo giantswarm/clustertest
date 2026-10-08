@@ -66,10 +66,10 @@ kubectl -n org-vcspike port-forward svc/vcspike 18443:443 &
 kubectl --kubeconfig <tmp>/vc.kubeconfig --server https://localhost:18443 get --raw /readyz
 kubectl --kubeconfig <tmp>/vc.kubeconfig --server https://localhost:18443 -n hello-world get deploy,pods,svc
 kubectl --kubeconfig <tmp>/vc.kubeconfig --server https://localhost:18443 -n hello-world run probe --rm -i --restart=Never \
-  --image=gsoci.azurecr.io/giantswarm/nginx-unprivileged:1.31-alpine --overrides='{"spec":{"securityContext":{"runAsNonRoot":true,"runAsUser":101,"seccompProfile":{"type":"RuntimeDefault"}},"containers":[{"name":"probe","image":"gsoci.azurecr.io/giantswarm/nginx-unprivileged:1.31-alpine","command":["wget","-qO-","http://hello-world.hello-world.svc"],"securityContext":{"allowPrivilegeEscalation":false,"capabilities":{"drop":["ALL"]}}}]}}'
+  --image=gsoci.azurecr.io/giantswarm/nginx-unprivileged:1.31-alpine --overrides='{"spec":{"securityContext":{"runAsNonRoot":true,"runAsUser":101,"seccompProfile":{"type":"RuntimeDefault"}},"containers":[{"name":"probe","image":"gsoci.azurecr.io/giantswarm/nginx-unprivileged:1.31-alpine","command":["wget","-qO-","http://hello-world.hello-world.svc"],"resources":{"requests":{"cpu":"10m","memory":"16Mi"}},"securityContext":{"allowPrivilegeEscalation":false,"capabilities":{"drop":["ALL"]}}}]}}'
 ```
 
-Pods created inside the vcluster are synced to grizzly and go through its Enforce PSS rules, so the probe needs a restricted security context. Also run it once without `--overrides` and record how the rejection shows up inside the vcluster (test authors will hit this).
+Pods created inside the vcluster are synced to grizzly and go through its Enforce PSS rules, so the probe needs a restricted security context. The ResourceQuota counts requests, so it also needs CPU and memory requests. Also run it once without `--overrides` and record how the rejection shows up inside the vcluster (test authors will hit this).
 
 Confirms Flux reaches `https://vcspike.org-vcspike.svc:443`, the cert covers `localhost`, and synced pods pass Kyverno on grizzly.
 

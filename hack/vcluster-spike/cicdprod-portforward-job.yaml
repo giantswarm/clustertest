@@ -1,0 +1,87 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: vcspike-portforward-test
+  namespace: tekton-pipelines
+spec:
+  backoffLimit: 0
+  ttlSecondsAfterFinished: 86400
+  template:
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      securityContext:
+        runAsGroup: 1000
+        runAsNonRoot: true
+        runAsUser: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      volumes:
+        - name: mc-kubeconfig
+          secret:
+            secretName: cluster-test-suites-mc-kubeconfig
+        - name: tmp
+          emptyDir:
+            sizeLimit: 100Mi
+      containers:
+        - name: test
+          image: gsoci.azurecr.io/giantswarm/docker-kubectl:1.33.4
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+              ephemeral-storage: 10Mi
+            limits:
+              memory: 256Mi
+              ephemeral-storage: 100Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+            privileged: false
+            readOnlyRootFilesystem: true
+            runAsNonRoot: true
+            seccompProfile:
+              type: RuntimeDefault
+          env:
+            - name: HOME
+              value: /tmp
+            - name: DURATION_SECONDS
+              value: "2100"
+          volumeMounts:
+            - name: mc-kubeconfig
+              mountPath: /kc
+              readOnly: true
+            - name: tmp
+              mountPath: /tmp
+          command:
+            - /bin/sh
+            - -c
+            - |
+              MC="kubectl --kubeconfig /kc/kubeconfig --context capa"
+              ts() { date -u +%H:%M:%S; }
+              $MC -n org-vcspike get secret vc-vcspike -o jsonpath='{.data.config}' | base64 -d > /tmp/vc.kubeconfig
+              VC="kubectl --kubeconfig /tmp/vc.kubeconfig --server https://localhost:18443 --request-timeout=5s"
+
+              (
+                while true; do
+                  echo "$(ts) PF_START"
+                  $MC -n org-vcspike port-forward svc/vcspike 18443:443 >/tmp/pf.log 2>&1
+                  echo "$(ts) PF_EXIT rc=$? $(tail -1 /tmp/pf.log)"
+                  sleep 1
+                done
+              ) &
+
+              sleep 5
+              end=$(( $(date +%s) + DURATION_SECONDS ))
+              ok=0; fail=0
+              while [ "$(date +%s)" -lt "$end" ]; do
+                if $VC get --raw /readyz >/dev/null 2>/tmp/err && $VC get pods -A >/dev/null 2>>/tmp/err; then
+                  ok=$((ok+1))
+                else
+                  fail=$((fail+1)); echo "$(ts) FAIL $(head -1 /tmp/err)"
+                fi
+                sleep 5
+              done
+              echo "SUMMARY ok=$ok fail=$fail"

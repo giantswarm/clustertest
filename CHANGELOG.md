@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [5.6.8] - 2026-12-10
+
 ### Fixed
 
 - `AreNoPodsCrashLoopingWithFilter`: Apply all label filters. Each one replaced the previous, so only the last was applied.
@@ -1116,7 +1118,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Added initial framework layout
 - Added Kubernetes client extended from controller-runtime client
 
-[Unreleased]: https://github.com/giantswarm/clustertest/compare/v5.6.7...HEAD
+[Unreleased]: https://github.com/giantswarm/clustertest/compare/v5.6.8...HEAD
+[5.6.8]: https://github.com/giantswarm/clustertest/compare/v5.6.7...v5.6.8
 [5.6.7]: https://github.com/giantswarm/clustertest/compare/v5.6.6...v5.6.7
 [5.6.6]: https://github.com/giantswarm/clustertest/compare/v5.6.5...v5.6.6
 [5.6.5]: https://github.com/giantswarm/clustertest/compare/v5.6.4...v5.6.5

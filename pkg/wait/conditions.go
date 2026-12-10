@@ -288,7 +288,7 @@ func AreNoPodsCrashLooping(ctx context.Context, kubeClient *client.Client, maxRe
 func AreNoPodsCrashLoopingWithFilter(ctx context.Context, kubeClient *client.Client, maxRestartCount int32, filterLabels []string) WaitCondition {
 	return func() (bool, error) {
 		podList := &corev1.PodList{}
-		podListOptions := []cr.ListOption{}
+		selector := labels.NewSelector()
 		for _, filter := range filterLabels {
 			logger.Log("Excluding pods with label %s", filter)
 			parsedLabel, err := labels.Parse(filter)
@@ -296,9 +296,10 @@ func AreNoPodsCrashLoopingWithFilter(ctx context.Context, kubeClient *client.Cli
 				logger.Log("Failed to parse label '%s', skipping...", filter)
 				continue
 			}
-			podListOptions = append(podListOptions, &cr.ListOptions{LabelSelector: parsedLabel})
+			requirements, _ := parsedLabel.Requirements()
+			selector = selector.Add(requirements...)
 		}
-		err := kubeClient.List(ctx, podList, podListOptions...)
+		err := kubeClient.List(ctx, podList, &cr.ListOptions{LabelSelector: selector})
 		if err != nil {
 			return false, err
 		}

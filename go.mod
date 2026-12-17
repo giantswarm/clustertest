@@ -9,7 +9,7 @@ require (
 	github.com/cert-manager/cert-manager v1.21.3
 	github.com/fluxcd/helm-controller/api v1.7.2
 	github.com/fluxcd/pkg/apis/meta v1.40.0
-	github.com/fluxcd/source-controller/api v1.10.2
+	github.com/fluxcd/source-controller/api v1.10.3
 	github.com/giantswarm/apiextensions-application v0.6.2
 	github.com/giantswarm/gitsemver/v3 v3.1.5
 	github.com/giantswarm/kubectl-gs/v2 v2.57.0
@@ -17,15 +17,15 @@ require (
 	github.com/giantswarm/releases/sdk v0.13.0
 	github.com/google/go-github/v93 v93.0.0
 	github.com/mittwald/go-helm-client v0.13.3
-	golang.org/x/text v0.44.0
+	golang.org/x/text v0.45.0
 	gopkg.in/yaml.v3 v3.0.1
 	k8s.io/api v0.37.4
 	k8s.io/apiextensions-apiserver v0.37.4
 	k8s.io/apimachinery v0.37.4
 	k8s.io/client-go v0.37.4
 	k8s.io/kubectl v0.37.4
-	sigs.k8s.io/cluster-api v1.14.4
-	sigs.k8s.io/cluster-api/api v1.14.4
+	sigs.k8s.io/cluster-api v1.15.0
+	sigs.k8s.io/cluster-api/api v1.15.0
 	sigs.k8s.io/controller-runtime v0.25.3
 	sigs.k8s.io/e2e-framework v0.7.0
 	sigs.k8s.io/gateway-api v1.7.0
@@ -172,7 +172,7 @@ require (
 	helm.sh/helm/v4 v4.3.2 // indirect
 	k8s.io/apiserver v0.37.4 // indirect
 	k8s.io/cli-runtime v0.37.4 // indirect
-	k8s.io/cluster-bootstrap v0.37.2 // indirect
+	k8s.io/cluster-bootstrap v0.37.3 // indirect
 	k8s.io/component-base v0.37.4 // indirect
 	k8s.io/klog/v2 v2.140.0 // indirect
 	k8s.io/kube-openapi v0.0.0-20260821135717-be32def86098 // indirect

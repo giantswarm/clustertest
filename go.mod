@@ -5,7 +5,7 @@ go 1.27.4
 require (
 	dario.cat/mergo v1.0.2
 	github.com/Masterminds/semver/v3 v3.5.0
-	github.com/cenkalti/backoff/v7 v7.1.1
+	github.com/cenkalti/backoff/v7 v7.1.3
 	github.com/cert-manager/cert-manager v1.22.0
 	github.com/fluxcd/helm-controller/api v1.7.3
 	github.com/fluxcd/pkg/apis/meta v1.40.0

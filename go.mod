@@ -3,7 +3,7 @@ module github.com/giantswarm/clustertest/v5
 go 1.27.4
 
 require (
-	dario.cat/mergo v1.0.2
+	dario.cat/mergo v1.1.0
 	github.com/Masterminds/semver/v3 v3.5.0
 	github.com/cenkalti/backoff/v7 v7.1.3
 	github.com/cert-manager/cert-manager v1.22.0
